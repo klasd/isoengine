@@ -1,0 +1,3 @@
+/home/klda/git/isoengine/build/CMakeFiles/isoengine.dir
+/home/klda/git/isoengine/build/CMakeFiles/edit_cache.dir
+/home/klda/git/isoengine/build/CMakeFiles/rebuild_cache.dir
