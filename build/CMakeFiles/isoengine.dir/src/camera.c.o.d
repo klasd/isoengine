@@ -1,9 +1,9 @@
 CMakeFiles/isoengine.dir/src/camera.c.o: \
- /home/klda/git/isoengine/src/camera.c /usr/include/stdc-predef.h \
- /home/klda/git/isoengine/src/camera.h \
- /home/klda/git/isoengine/src/input.h \
+ /home/klasd/git/isoengine/src/camera.c /usr/include/stdc-predef.h \
+ /home/klasd/git/isoengine/src/camera.h \
+ /home/klasd/git/isoengine/src/input.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/stdbool.h \
- /home/klda/git/isoengine/libs/sokol/sokol_app.h \
+ /home/klasd/git/isoengine/libs/sokol/sokol_app.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/stddef.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/stdint.h \
  /usr/include/stdint.h /usr/include/bits/libc-header-start.h \

@@ -10,6 +10,9 @@ isoengine: \
   CMakeFiles/isoengine.dir/src/renderer.c.o \
   CMakeFiles/isoengine.dir/src/camera.c.o \
   CMakeFiles/isoengine.dir/src/input.c.o \
+  CMakeFiles/isoengine.dir/src/wad.c.o \
+  CMakeFiles/isoengine.dir/src/doom_map.c.o \
+  CMakeFiles/isoengine.dir/src/wad_to_tilemap.c.o \
   /usr/lib/libOpenGL.so \
   /usr/lib/libGLX.so \
   /usr/lib/libGLU.so \
@@ -92,6 +95,12 @@ CMakeFiles/isoengine.dir/src/renderer.c.o:
 CMakeFiles/isoengine.dir/src/camera.c.o:
 
 CMakeFiles/isoengine.dir/src/input.c.o:
+
+CMakeFiles/isoengine.dir/src/wad.c.o:
+
+CMakeFiles/isoengine.dir/src/doom_map.c.o:
+
+CMakeFiles/isoengine.dir/src/wad_to_tilemap.c.o:
 
 /usr/lib/libOpenGL.so:
 

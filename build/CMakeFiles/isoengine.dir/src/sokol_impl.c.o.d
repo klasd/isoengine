@@ -1,6 +1,6 @@
 CMakeFiles/isoengine.dir/src/sokol_impl.c.o: \
- /home/klda/git/isoengine/src/sokol_impl.c /usr/include/stdc-predef.h \
- /home/klda/git/isoengine/libs/sokol/sokol_app.h \
+ /home/klasd/git/isoengine/src/sokol_impl.c /usr/include/stdc-predef.h \
+ /home/klasd/git/isoengine/libs/sokol/sokol_app.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/stddef.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/stdint.h \
  /usr/include/stdint.h /usr/include/bits/libc-header-start.h \
@@ -68,10 +68,10 @@ CMakeFiles/isoengine.dir/src/sokol_impl.c.o: \
  /usr/include/bits/types/struct_itimerspec.h /usr/include/bits/setjmp.h \
  /usr/include/bits/types/struct___jmp_buf_tag.h /usr/include/poll.h \
  /usr/include/sys/poll.h /usr/include/bits/poll.h \
- /home/klda/git/isoengine/libs/sokol/sokol_gfx.h \
+ /home/klasd/git/isoengine/libs/sokol/sokol_gfx.h \
  /usr/lib/gcc/x86_64-pc-linux-gnu/16.1.1/include/float.h \
- /home/klda/git/isoengine/libs/sokol/util/sokol_gl.h \
- /home/klda/git/isoengine/libs/sokol/sokol_glue.h \
- /home/klda/git/isoengine/libs/sokol/sokol_log.h /usr/include/syslog.h \
+ /home/klasd/git/isoengine/libs/sokol/util/sokol_gl.h \
+ /home/klasd/git/isoengine/libs/sokol/sokol_glue.h \
+ /home/klasd/git/isoengine/libs/sokol/sokol_log.h /usr/include/syslog.h \
  /usr/include/sys/syslog.h /usr/include/bits/syslog-path.h \
- /home/klda/git/isoengine/libs/sokol/sokol_time.h
+ /home/klasd/git/isoengine/libs/sokol/sokol_time.h

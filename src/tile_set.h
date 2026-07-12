@@ -1,39 +1,38 @@
 #pragma once
 /*
- * tile_set.h — tile atlas UV table and procedural texture generation
+ * tile_set.h — tile atlas UV table and texture generation
  *
- * Each tile type is assigned a row of UV coordinates into a shared atlas
- * texture.  The atlas is generated entirely on the CPU at startup and
- * uploaded to the GPU once — no image files are required.
+ * Each tile type is assigned UV coordinates into a shared atlas texture.
+ * The atlas can be built two ways:
+ *
+ *   1. tile_set_create()           — procedural colored iso diamonds
+ *   2. tile_set_create_from_doom() — real DOOM flat textures from a WAD
  *
  * Atlas layout
  * ────────────
  *   ATLAS_COLS tiles per row × ATLAS_TILE_W pixels wide  = 512 px wide
  *   ceil(count / ATLAS_COLS) rows  × ATLAS_TILE_H pixels = variable height
  *
- *   Extending the tileset beyond 8 types only requires:
- *     1. Adding entries to the s_tile_colors[] table in tile_set.c.
- *     2. Passing a larger `count` to tile_set_create().
- *   The atlas, UVs and GPU texture are all generated automatically.
- *
  * Tile type IDs
  * ─────────────
  *   IDs are plain uint16_t values stored in TileMap.tile_id[].
- *   The enum below names the built-in types for convenience; you are
- *   free to add more entries as long as count ≤ MAX_TILE_TYPES.
+ *   ID 0 is always the transparent void tile (fully alpha=0).
+ *   For DOOM maps, IDs 1..n correspond to distinct floor flat textures.
  */
 
 #include <stdint.h>
 #include "sokol_gfx.h"
+#include "wad.h"
 
 #define MAX_TILE_TYPES  256   /* maximum number of distinct tile graphics   */
 #define ATLAS_COLS        8   /* tiles per row in the atlas                 */
 #define ATLAS_TILE_W     64   /* matches ISO_TILE_W from iso_math.h         */
 #define ATLAS_TILE_H     32   /* matches ISO_TILE_H from iso_math.h         */
 
-/* Built-in tile type IDs */
+/* Built-in tile type IDs (used by tile_set_create only) */
 typedef enum {
-    TILE_GRASS = 0,
+    TILE_VOID  = 0,   /* transparent — outside map / no tile              */
+    TILE_GRASS = 0,   /* alias: same slot used by procedural tileset       */
     TILE_DIRT  = 1,
     TILE_WATER = 2,
     TILE_STONE = 3,
@@ -58,11 +57,31 @@ typedef struct {
 } TileSet;
 
 /*
- * Generate a procedural atlas with `count` tile types and upload it to the
- * GPU.  `count` must be in [1, MAX_TILE_TYPES].
- * Returns a heap-allocated TileSet; caller must call tile_set_destroy().
+ * tile_set_create — procedural atlas with `count` colored iso diamonds.
+ * `count` must be in [1, MAX_TILE_TYPES].
  */
 TileSet *tile_set_create(int count);
+
+/*
+ * tile_set_create_from_doom — build an atlas from real DOOM floor flat textures.
+ *
+ *   wad         — open WAD handle (DOOM1.WAD or similar)
+ *   flat_names  — array of 8-char flat names (e.g. "FLOOR0_1"), NOT NUL-padded
+ *   num_flats   — number of entries in flat_names (max MAX_TILE_TYPES - 1)
+ *
+ * Tile ID assignment:
+ *   ID 0        — transparent void tile  (for tiles outside the playable map)
+ *   ID 1..n     — flat_names[0..n-1] in order
+ *
+ * Reads PLAYPAL (palette 0) from the WAD to convert 8-bit indexed flat data
+ * to RGBA8.  Each 64×64 flat is squished to 64×32 and masked with the
+ * isometric diamond shape.
+ *
+ * Returns a heap-allocated TileSet; caller must call tile_set_destroy().
+ */
+TileSet *tile_set_create_from_doom(const Wad   *wad,
+                                   const char   flat_names[][8],
+                                   int          num_flats);
 
 /* Destroy GPU resources and free memory. */
 void tile_set_destroy(TileSet *ts);

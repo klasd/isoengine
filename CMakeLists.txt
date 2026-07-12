@@ -16,6 +16,9 @@ set(SOURCES
     src/renderer.c
     src/camera.c
     src/input.c
+    src/wad.c
+    src/doom_map.c
+    src/wad_to_tilemap.c
 )
 
 add_executable(isoengine ${SOURCES})

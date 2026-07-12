@@ -4,7 +4,7 @@
 # compile C with /usr/bin/cc
 C_DEFINES = -DSOKOL_GLCORE
 
-C_INCLUDES = -I/home/klda/git/isoengine/libs/sokol -I/home/klda/git/isoengine/libs/sokol/util -I/home/klda/git/isoengine/src
+C_INCLUDES = -I/home/klasd/git/isoengine/libs/sokol -I/home/klasd/git/isoengine/libs/sokol/util -I/home/klasd/git/isoengine/src
 
 C_FLAGS = -g -std=gnu99 -Wall -Wextra -Wno-unused-parameter
 

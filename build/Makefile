@@ -48,19 +48,19 @@ cmake_force:
 SHELL = /bin/sh
 
 # The CMake executable.
-CMAKE_COMMAND = /usr/bin/cmake
+CMAKE_COMMAND = /home/klasd/.local/share/mise/installs/cmake/latest/cmake-4.3.3-linux-x86_64/bin/cmake
 
 # The command to remove a file.
-RM = /usr/bin/cmake -E rm -f
+RM = /home/klasd/.local/share/mise/installs/cmake/latest/cmake-4.3.3-linux-x86_64/bin/cmake -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /home/klda/git/isoengine
+CMAKE_SOURCE_DIR = /home/klasd/git/isoengine
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /home/klda/git/isoengine/build
+CMAKE_BINARY_DIR = /home/klasd/git/isoengine/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -68,7 +68,7 @@ CMAKE_BINARY_DIR = /home/klda/git/isoengine/build
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake cache editor..."
-	/usr/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/home/klasd/.local/share/mise/installs/cmake/latest/cmake-4.3.3-linux-x86_64/bin/ccmake -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -78,7 +78,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	/usr/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	/home/klasd/.local/share/mise/installs/cmake/latest/cmake-4.3.3-linux-x86_64/bin/cmake --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -87,9 +87,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/klda/git/isoengine/build/CMakeFiles /home/klda/git/isoengine/build//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/klasd/git/isoengine/build/CMakeFiles /home/klasd/git/isoengine/build//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/klda/git/isoengine/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/klasd/git/isoengine/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -152,6 +152,30 @@ src/camera.s: src/camera.c.s
 src/camera.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/camera.c.s
 .PHONY : src/camera.c.s
+
+src/doom_map.o: src/doom_map.c.o
+.PHONY : src/doom_map.o
+
+# target to build an object file
+src/doom_map.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/doom_map.c.o
+.PHONY : src/doom_map.c.o
+
+src/doom_map.i: src/doom_map.c.i
+.PHONY : src/doom_map.i
+
+# target to preprocess a source file
+src/doom_map.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/doom_map.c.i
+.PHONY : src/doom_map.c.i
+
+src/doom_map.s: src/doom_map.c.s
+.PHONY : src/doom_map.s
+
+# target to generate assembly for a file
+src/doom_map.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/doom_map.c.s
+.PHONY : src/doom_map.c.s
 
 src/engine.o: src/engine.c.o
 .PHONY : src/engine.o
@@ -321,6 +345,54 @@ src/tile_set.c.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/tile_set.c.s
 .PHONY : src/tile_set.c.s
 
+src/wad.o: src/wad.c.o
+.PHONY : src/wad.o
+
+# target to build an object file
+src/wad.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad.c.o
+.PHONY : src/wad.c.o
+
+src/wad.i: src/wad.c.i
+.PHONY : src/wad.i
+
+# target to preprocess a source file
+src/wad.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad.c.i
+.PHONY : src/wad.c.i
+
+src/wad.s: src/wad.c.s
+.PHONY : src/wad.s
+
+# target to generate assembly for a file
+src/wad.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad.c.s
+.PHONY : src/wad.c.s
+
+src/wad_to_tilemap.o: src/wad_to_tilemap.c.o
+.PHONY : src/wad_to_tilemap.o
+
+# target to build an object file
+src/wad_to_tilemap.c.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad_to_tilemap.c.o
+.PHONY : src/wad_to_tilemap.c.o
+
+src/wad_to_tilemap.i: src/wad_to_tilemap.c.i
+.PHONY : src/wad_to_tilemap.i
+
+# target to preprocess a source file
+src/wad_to_tilemap.c.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad_to_tilemap.c.i
+.PHONY : src/wad_to_tilemap.c.i
+
+src/wad_to_tilemap.s: src/wad_to_tilemap.c.s
+.PHONY : src/wad_to_tilemap.s
+
+# target to generate assembly for a file
+src/wad_to_tilemap.c.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/isoengine.dir/build.make CMakeFiles/isoengine.dir/src/wad_to_tilemap.c.s
+.PHONY : src/wad_to_tilemap.c.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -333,6 +405,9 @@ help:
 	@echo "... src/camera.o"
 	@echo "... src/camera.i"
 	@echo "... src/camera.s"
+	@echo "... src/doom_map.o"
+	@echo "... src/doom_map.i"
+	@echo "... src/doom_map.s"
 	@echo "... src/engine.o"
 	@echo "... src/engine.i"
 	@echo "... src/engine.s"
@@ -354,6 +429,12 @@ help:
 	@echo "... src/tile_set.o"
 	@echo "... src/tile_set.i"
 	@echo "... src/tile_set.s"
+	@echo "... src/wad.o"
+	@echo "... src/wad.i"
+	@echo "... src/wad.s"
+	@echo "... src/wad_to_tilemap.o"
+	@echo "... src/wad_to_tilemap.i"
+	@echo "... src/wad_to_tilemap.s"
 .PHONY : help
 
 
