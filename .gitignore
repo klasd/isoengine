@@ -1,0 +1,16 @@
+# CMake build directory — contains machine-specific absolute paths
+build/
+
+# Compiled objects and binaries
+*.o
+*.a
+*.so
+*.dylib
+
+# macOS
+.DS_Store
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
