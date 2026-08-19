@@ -1,96 +1,66 @@
 #include "engine.h"
-#include "wad_to_tilemap.h"
 #include "iso_math.h"
 #include "sokol_time.h"
 #include <string.h>
-#include <stdio.h>
 
-/* ── WAD path and scale ─────────────────────────────────────────────────── */
-#define WAD_PATH        "assets/DOOM1.WAD"
-#define UNITS_PER_TILE  64
+/* ── Map dimensions ─────────────────────────────────────────────────────── */
+#define MAP_W   32
+#define MAP_H   32
 
-/* ── Initial window size (must match sapp_desc in main.c) ──────────────── */
+/* ── Initial window size (must match sapp_desc in main.c) ─────────────── */
 #define INIT_SCREEN_W 1280
 #define INIT_SCREEN_H  720
 
-/* ── DOOM Episode 1 map names (DOOM1.WAD shareware) ────────────────────── */
-static const char *const DOOM_MAPS[] = {
-    "E1M1", "E1M2", "E1M3", "E1M4", "E1M5",
-    "E1M6", "E1M7", "E1M8", "E1M9",
-};
-#define NUM_DOOM_MAPS  ((int)(sizeof(DOOM_MAPS) / sizeof(DOOM_MAPS[0])))
-
 /* ──────────────────────────────────────────────────────────────────────────
- * load_doom_map
- * ─────────────
- * Free any existing map/tileset, load the requested DOOM map, rasterize
- * it to a TileMap+TileSet, and reposition the camera on the Player 1 start.
+ * build_test_map
+ * ──────────────
+ * Fills a freshly-created TileMap with a variety of tile types so every
+ * graphic can be seen immediately.  Pattern uses integer arithmetic only.
  * ────────────────────────────────────────────────────────────────────────── */
-static void load_doom_map(Engine *e, int map_idx)
+static void build_test_map(TileMap *map)
 {
-    /* ── Release previous resources ── */
-    if (e->tile_map) { tile_map_destroy(e->tile_map); e->tile_map = NULL; }
-    if (e->tile_set) { tile_set_destroy(e->tile_set); e->tile_set = NULL; }
-    if (e->doom_map) { doom_map_free(e->doom_map);    e->doom_map = NULL; }
+    int w = map->width;
+    int h = map->height;
 
-    e->current_map = map_idx;
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            uint16_t id    = TILE_GRASS;
+            uint8_t  flags = 0;
 
-    /* ── Parse DOOM map lumps ── */
-    e->doom_map = doom_map_load(e->wad, DOOM_MAPS[map_idx]);
-    if (!e->doom_map) {
-        fprintf(stderr, "load_doom_map: failed to load %s\n", DOOM_MAPS[map_idx]);
-        return;
-    }
+            /* Outer border — water */
+            if (x == 0 || y == 0 || x == w - 1 || y == h - 1) {
+                id    = TILE_WATER;
+                flags = TILE_FLAG_WATER;
 
-    /* ── Rasterize → TileMap + TileSet ── */
-    e->tile_map = doom_rasterize(e->doom_map, e->wad, UNITS_PER_TILE, &e->tile_set);
-    if (!e->tile_map) {
-        fprintf(stderr, "load_doom_map: rasterization failed for %s\n", DOOM_MAPS[map_idx]);
-        return;
-    }
+            /* Diagonal cross paths — dirt */
+            } else if (x == y || x + y == w - 1) {
+                id = TILE_DIRT;
 
-    /*
-     * ── Centre the camera on the Player 1 start position ──
-     *
-     * THING type 1 = Player 1 start.
-     * Convert from DOOM world coordinates to tile coordinates, then to
-     * isometric world space for the camera.
-     *
-     * DOOM bbox (min_x, max_y) must be recomputed here — we replicate the
-     * simple vertex scan rather than exporting it from wad_to_tilemap.
-     */
-    int min_x = e->doom_map->vertices[0].x;
-    int max_y = e->doom_map->vertices[0].y;
-    for (int i = 1; i < e->doom_map->num_vertices; i++) {
-        int vx = e->doom_map->vertices[i].x;
-        int vy = e->doom_map->vertices[i].y;
-        if (vx < min_x) min_x = vx;
-        if (vy > max_y) max_y = vy;
-    }
+            /* Solid stone pillars at a regular grid offset */
+            } else if (x % 7 == 3 && y % 5 == 2) {
+                id    = TILE_STONE;
+                flags = TILE_FLAG_SOLID;
 
-    /* Default: centre of the tile grid */
-    float cam_tile_cx = e->tile_map->width  * 0.5f;
-    float cam_tile_cy = e->tile_map->height * 0.5f;
+            /* Sand patch near top-left quadrant */
+            } else if ((x - 8) * (x - 8) + (y - 8) * (y - 8) < 12) {
+                id = TILE_SAND;
 
-    /* Find Player 1 start thing (type 1) */
-    for (int i = 0; i < e->doom_map->num_things; i++) {
-        if (e->doom_map->things[i].type == 1) {
-            float tile_x = (float)(e->doom_map->things[i].x - min_x) / UNITS_PER_TILE;
-            float tile_y = (float)(max_y - e->doom_map->things[i].y) / UNITS_PER_TILE;
-            cam_tile_cx = tile_x;
-            cam_tile_cy = tile_y;
-            break;
+            /* Snow patch near bottom-right quadrant */
+            } else if ((x - 24) * (x - 24) + (y - 24) * (y - 24) < 12) {
+                id = TILE_SNOW;
+
+            /* Lava patch near top-right quadrant */
+            } else if ((x - 24) * (x - 24) + (y - 8) * (y - 8) < 9) {
+                id = TILE_LAVA;
+
+            /* Wood patch near bottom-left quadrant */
+            } else if ((x - 8) * (x - 8) + (y - 24) * (y - 24) < 9) {
+                id = TILE_WOOD;
+            }
+
+            tile_map_set(map, x, y, id, flags);
         }
     }
-
-    /* Convert tile position to iso world space (matches iso_cart_to_screen) */
-    e->camera.x = (cam_tile_cx - cam_tile_cy) * (ISO_TILE_W * 0.5f);
-    e->camera.y = (cam_tile_cx + cam_tile_cy) * (ISO_TILE_H * 0.5f);
-
-    fprintf(stderr, "load_doom_map: '%s' loaded — tile map %d×%d, camera at iso(%.0f,%.0f)\n",
-        DOOM_MAPS[map_idx],
-        e->tile_map->width, e->tile_map->height,
-        e->camera.x, e->camera.y);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -105,23 +75,25 @@ void engine_init(Engine *e)
     /* Input — zero-initialise (all keys up) */
     memset(&e->input, 0, sizeof(InputState));
 
-    /* Camera — will be repositioned by load_doom_map, set sane defaults */
+    /* Camera — centre on the iso midpoint of the 32×32 map.
+     *
+     * The map's horizontal iso-centre is always at world-x = 0 (symmetric
+     * diamond).  The vertical iso-centre of tile (15.5, 15.5) is:
+     *   iso_y = (15.5 + 15.5) * (ISO_TILE_H / 2) = 31 * 16 = 496 px
+     */
     camera_init(&e->camera, INIT_SCREEN_W, INIT_SCREEN_H);
-    e->camera.zoom = 1.0f;
+    e->camera.x    =   0.0f;
+    e->camera.y    = 496.0f;
+    e->camera.zoom =   1.0f;
 
-    /* Open WAD */
-    e->wad = wad_open(WAD_PATH);
-    if (!e->wad) {
-        fprintf(stderr, "engine_init: could not open WAD at '%s'\n", WAD_PATH);
-        /* Fallthrough — renderer will still init; map will be NULL */
-    }
+    /* Tile map */
+    e->tile_map = tile_map_create(MAP_W, MAP_H);
+    build_test_map(e->tile_map);
 
-    /* Load first map */
-    if (e->wad) {
-        load_doom_map(e, 0);
-    }
+    /* Tile set (8 built-in types, procedural atlas) */
+    e->tile_set = tile_set_create(TILE_COUNT_BUILTIN);
 
-    /* Renderer — must be called after sg_setup() */
+    /* Renderer — must be called after sg_setup() and tile_set creation */
     renderer_init(&e->renderer);
 }
 
@@ -130,7 +102,8 @@ void engine_init(Engine *e)
  * ────────────────────────────────────────────────────────────────────────── */
 void engine_frame(Engine *e)
 {
-    /* Delta time — clamped to avoid a large spike on the first frame */
+    /* Delta time — clamped to avoid a large spike on the first frame or
+       after a window resize / OS context switch. */
     uint64_t now = stm_now();
     float dt = (float)stm_sec(stm_diff(now, e->last_time));
     e->last_time = now;
@@ -139,9 +112,8 @@ void engine_frame(Engine *e)
     /* Update camera from keyboard / scroll */
     camera_update(&e->camera, &e->input, dt);
 
-    /* Draw the tile map (only if a map is loaded) */
-    if (e->tile_map && e->tile_set)
-        renderer_draw_map(&e->renderer, e->tile_map, e->tile_set, &e->camera);
+    /* Draw the tile map (queues quads → submits pass → commits) */
+    renderer_draw_map(&e->renderer, e->tile_map, e->tile_set, &e->camera);
 
     /* Advance input edge-detection state at end of frame */
     input_end_frame(&e->input);
@@ -152,27 +124,11 @@ void engine_frame(Engine *e)
  * ────────────────────────────────────────────────────────────────────────── */
 void engine_event(Engine *e, const sapp_event *ev)
 {
-    if (ev->type == SAPP_EVENTTYPE_KEY_DOWN) {
-        switch (ev->key_code) {
-        case SAPP_KEYCODE_ESCAPE:
-            sapp_quit();
-            return;
-
-        case SAPP_KEYCODE_N:
-            /* Next map */
-            if (e->wad)
-                load_doom_map(e, (e->current_map + 1) % NUM_DOOM_MAPS);
-            return;
-
-        case SAPP_KEYCODE_P:
-            /* Previous map */
-            if (e->wad)
-                load_doom_map(e, (e->current_map + NUM_DOOM_MAPS - 1) % NUM_DOOM_MAPS);
-            return;
-
-        default:
-            break;
-        }
+    if (ev->type == SAPP_EVENTTYPE_KEY_DOWN &&
+        ev->key_code == SAPP_KEYCODE_ESCAPE)
+    {
+        sapp_quit();
+        return;
     }
 
     input_handle_event(&e->input, ev);
@@ -190,6 +146,4 @@ void engine_shutdown(Engine *e)
     renderer_shutdown(&e->renderer);
     tile_set_destroy(e->tile_set);
     tile_map_destroy(e->tile_map);
-    doom_map_free(e->doom_map);
-    wad_close(e->wad);
 }
