@@ -2,6 +2,7 @@
 #include "iso_math.h"
 #include "sokol_time.h"
 #include <string.h>
+#include <math.h>
 
 /* ── Map dimensions ─────────────────────────────────────────────────────── */
 #define MAP_W   32
@@ -93,6 +94,9 @@ void engine_init(Engine *e)
     /* Tile set (8 built-in types, procedural atlas) */
     e->tile_set = tile_set_create(TILE_COUNT_BUILTIN);
 
+    /* Player — start near the centre of the map on a non-solid tile */
+    player_init(&e->player, MAP_W / 2, MAP_H / 2);
+
     /* Renderer — must be called after sg_setup() and tile_set creation */
     renderer_init(&e->renderer);
 }
@@ -112,8 +116,30 @@ void engine_frame(Engine *e)
     /* Update camera from keyboard / scroll */
     camera_update(&e->camera, &e->input, dt);
 
-    /* Draw the tile map (queues quads → submits pass → commits) */
-    renderer_draw_map(&e->renderer, e->tile_map, e->tile_set, &e->camera);
+    /* Advance the player's visual position toward its destination */
+    player_update(&e->player, dt);
+
+    /* Left-click: pick the tile under the cursor and move the player there */
+    if (input_mouse_pressed(&e->input, SAPP_MOUSEBUTTON_LEFT)) {
+        float ftx, fty;
+        iso_screen_to_cart(e->input.mouse_x, e->input.mouse_y,
+                           e->camera.x, e->camera.y, e->camera.zoom,
+                           e->camera.screen_w, e->camera.screen_h,
+                           &ftx, &fty);
+        int tx = (int)roundf(ftx);
+        int ty = (int)roundf(fty);
+
+        /* Only move to in-bounds, non-solid tiles */
+        if (tx >= 0 && tx < e->tile_map->width &&
+            ty >= 0 && ty < e->tile_map->height &&
+            !(tile_map_get_flags(e->tile_map, tx, ty) & TILE_FLAG_SOLID))
+        {
+            player_move_to(&e->player, tx, ty);
+        }
+    }
+
+    /* Draw the tile map and player */
+    renderer_draw_map(&e->renderer, e->tile_map, e->tile_set, &e->camera, &e->player);
 
     /* Advance input edge-detection state at end of frame */
     input_end_frame(&e->input);

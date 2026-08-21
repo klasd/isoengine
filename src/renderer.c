@@ -45,7 +45,8 @@ void renderer_shutdown(Renderer *r)
 void renderer_draw_map(Renderer *r,
                        const TileMap *map,
                        const TileSet *ts,
-                       const Camera  *cam)
+                       const Camera  *cam,
+                       const Player  *player)
 {
     float sw = (float)cam->screen_w;
     float sh = (float)cam->screen_h;
@@ -106,7 +107,21 @@ void renderer_draw_map(Renderer *r,
      * Iterating diagonal sums s = tx+ty from low (back) to high (front)
      * guarantees correct back-to-front draw order without an explicit sort.
      * Within each diagonal we also clamp tx to the map and a bounds.
+     *
+     * The player cube is inserted at its current visual diagonal so it is
+     * occluded correctly by tiles with a higher sum (painted on top of it).
+     *
+     * Depth key:  floor(px) + floor(py) + 1
+     * ────────────────────────────────────────
+     * Using floorf(px + py) would place the player on the *back* diagonal of
+     * its current tile, causing the immediately-adjacent "front" tiles
+     * (sum = floor(px)+floor(py)+1) to be painted over the player even while
+     * standing still.  Adding 1 to the tile-floor sum places the player one
+     * band forward so it always renders on top of the tile it occupies and
+     * any tiles at the same forward depth.
      */
+    int player_sum = (int)floorf(player->x) + (int)floorf(player->y) + 1;
+
     sgl_begin_quads();
 
     for (int sum = sum_min; sum <= sum_max; sum++) {
@@ -147,6 +162,75 @@ void renderer_draw_map(Renderer *r,
             sgl_v2f_t2f(sx + tw, sy,      u1, v0);
             sgl_v2f_t2f(sx + tw, sy + th, u1, v1);
             sgl_v2f_t2f(sx,      sy + th, u0, v1);
+        }
+
+        /* ── Draw player cube at its correct depth ──────────────────────
+         *
+         * Inserted after tiles on the player's current diagonal so tiles
+         * with a higher sum (closer to the viewer) paint over the cube.
+         *
+         * Screen position uses the fractional visual coordinates (p->x, p->y)
+         * via iso_cart_to_screen_f so the cube glides smoothly between tiles.
+         *
+         * Geometry — isometric cube of height cube_h sitting on the tile:
+         *
+         *   Top face (rhombus):  diamond shape raised cube_h above the tile
+         *   Left face:           parallelogram, left side of the cube
+         *   Right face:          parallelogram, right side of the cube
+         */
+        if (sum == player_sum) {
+            float px, py;
+            iso_cart_to_screen_f(player->x, player->y,
+                                 cam->x, cam->y, cam->zoom,
+                                 cam->screen_w, cam->screen_h,
+                                 &px, &py);
+
+            float cx     = px + tw * 0.5f;
+            float cube_h = th;   /* one tile-height tall */
+
+            /* Top face vertices (diamond raised by cube_h) */
+            float tf_top_x = cx,      tf_top_y = py - cube_h;
+            float tf_rgt_x = px + tw, tf_rgt_y = py + th * 0.5f - cube_h;
+            float tf_bot_x = cx,      tf_bot_y = py + th - cube_h;
+            float tf_lft_x = px,      tf_lft_y = py + th * 0.5f - cube_h;
+
+            /* Tile diamond base vertices used by the side faces */
+            float td_bot_x = cx,      td_bot_y = py + th;
+            float td_lft_x = px,      td_lft_y = py + th * 0.5f;
+            float td_rgt_x = px + tw, td_rgt_y = py + th * 0.5f;
+
+            /* Switch to solid-colour rendering for the player */
+            sgl_end();
+            sgl_disable_texture();
+            sgl_begin_quads();
+
+            /* Top face — bright blue */
+            sgl_c4b(80, 140, 255, 255);
+            sgl_v2f_t2f(tf_top_x, tf_top_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(tf_rgt_x, tf_rgt_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(tf_bot_x, tf_bot_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(tf_lft_x, tf_lft_y, 0.0f, 0.0f);
+
+            /* Left face — dark blue */
+            sgl_c4b(40, 80, 180, 255);
+            sgl_v2f_t2f(tf_lft_x, tf_lft_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(tf_bot_x, tf_bot_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(td_bot_x, td_bot_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(td_lft_x, td_lft_y, 0.0f, 0.0f);
+
+            /* Right face — medium blue */
+            sgl_c4b(60, 110, 220, 255);
+            sgl_v2f_t2f(tf_bot_x, tf_bot_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(tf_rgt_x, tf_rgt_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(td_rgt_x, td_rgt_y, 0.0f, 0.0f);
+            sgl_v2f_t2f(td_bot_x, td_bot_y, 0.0f, 0.0f);
+
+            /* Resume textured tile rendering */
+            sgl_end();
+            sgl_enable_texture();
+            sgl_texture(ts->view, ts->sampler);
+            sgl_c4b(255, 255, 255, 255);
+            sgl_begin_quads();
         }
     }
 

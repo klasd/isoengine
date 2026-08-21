@@ -16,6 +16,7 @@ set(SOURCES
     src/renderer.c
     src/camera.c
     src/input.c
+    src/player.c
 )
 
 add_executable(isoengine ${SOURCES})

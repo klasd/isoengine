@@ -20,7 +20,9 @@ typedef struct {
     /* Mouse */
     float mouse_x;
     float mouse_y;
-    float scroll_y;     /* accumulated scroll delta for the current frame */
+    float scroll_y;                        /* accumulated scroll delta for the current frame */
+    bool  mouse_buttons[SAPP_MAX_MOUSEBUTTONS];      /* true while button is held */
+    bool  mouse_buttons_prev[SAPP_MAX_MOUSEBUTTONS]; /* held state one frame ago  */
 } InputState;
 
 /* Feed a sokol_app event into the input state. */
@@ -40,4 +42,11 @@ static inline bool input_key_down(const InputState *input, sapp_keycode key)
 static inline bool input_key_pressed(const InputState *input, sapp_keycode key)
 {
     return ((int)key < SAPP_MAX_KEYCODES) && input->keys[(int)key] && !input->keys_prev[(int)key];
+}
+
+/* True only on the frame the mouse button was first pressed (rising edge). */
+static inline bool input_mouse_pressed(const InputState *input, sapp_mousebutton btn)
+{
+    return ((int)btn >= 0 && (int)btn < SAPP_MAX_MOUSEBUTTONS) &&
+           input->mouse_buttons[(int)btn] && !input->mouse_buttons_prev[(int)btn];
 }

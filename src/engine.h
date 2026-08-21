@@ -20,6 +20,7 @@
 #include "renderer.h"
 #include "camera.h"
 #include "input.h"
+#include "player.h"
 #include "sokol_app.h"
 
 typedef struct {
@@ -28,6 +29,7 @@ typedef struct {
     Renderer    renderer;   /* value type — owns sgl pipeline   */
     Camera      camera;     /* value type                       */
     InputState  input;      /* value type — flat arrays         */
+    Player      player;     /* value type                       */
     uint64_t    last_time;  /* stm_now() timestamp              */
 } Engine;
 

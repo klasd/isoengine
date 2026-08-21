@@ -31,6 +31,7 @@
 #include "tile_map.h"
 #include "tile_set.h"
 #include "camera.h"
+#include "player.h"
 
 typedef struct {
     sgl_pipeline   blend_pip;
@@ -45,11 +46,13 @@ void renderer_init(Renderer *r);
 void renderer_shutdown(Renderer *r);
 
 /*
- * Draw the entire tile map for the current frame.
+ * Draw the entire tile map for the current frame, with the player cube
+ * inserted at the correct depth in the painter's-algorithm order.
  * Internally: queues all tile quads → begins the swapchain pass →
  * submits → ends pass → sg_commit().
  */
 void renderer_draw_map(Renderer *r,
                        const TileMap *map,
                        const TileSet *ts,
-                       const Camera  *cam);
+                       const Camera  *cam,
+                       const Player  *player);

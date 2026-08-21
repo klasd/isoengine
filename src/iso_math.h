@@ -61,8 +61,8 @@
 
 /*
  * iso_cart_to_screen
- * Converts tile grid coordinates to the top-left screen position of the
- * tile's bounding quad.
+ * Converts integer tile grid coordinates to the top-left screen position of
+ * the tile's bounding quad.
  *
  *   tx, ty      — integer tile coordinates
  *   cam_x/y     — camera world position
@@ -83,15 +83,43 @@ static inline void iso_cart_to_screen(
 }
 
 /*
+ * iso_cart_to_screen_f
+ * Same as iso_cart_to_screen but accepts fractional tile coordinates.
+ * Use this to project smoothly-moving entities (e.g. a player mid-stride).
+ */
+static inline void iso_cart_to_screen_f(
+    float tx, float ty,
+    float cam_x, float cam_y, float zoom,
+    int screen_w, int screen_h,
+    float *out_sx, float *out_sy)
+{
+    float tw = (float)ISO_TILE_W * zoom;
+    float th = (float)ISO_TILE_H * zoom;
+    *out_sx = (tx - ty) * (tw * 0.5f) - cam_x + (float)screen_w * 0.5f - tw * 0.5f;
+    *out_sy = (tx + ty) * (th * 0.5f) - cam_y + (float)screen_h * 0.5f;
+}
+
+/*
  * iso_screen_to_cart
- * Converts a screen pixel coordinate to fractional tile coordinates.
- * Useful for mouse picking and range culling.
+ * Converts a screen pixel coordinate to fractional tile coordinates, with
+ * the diamond CENTRE of each tile mapping to its exact integer coordinate.
+ * Use roundf() on the result to identify which tile the pixel falls in.
  *
- *   sx, sy      — screen pixel position
+ * Derivation
+ * ──────────
+ *   The diamond centre of tile (tx, ty) sits at screen position:
+ *     scx = (tx - ty) * tw/2  -  cam_x  +  sw/2
+ *     scy = (tx + ty) * th/2  -  cam_y  +  sh/2  +  th/2
+ *
+ *   Inverting gives:
+ *     wx  = mx - sw/2 + cam_x            →  tx - ty = wx * 2/tw
+ *     wy  = my - sh/2 + cam_y - th/2     →  tx + ty = wy * 2/th
+ *
+ *   sx, sy      — screen pixel position (e.g. mouse cursor)
  *   cam_x/y     — camera world position
  *   zoom        — camera zoom factor
  *   screen_w/h  — viewport dimensions
- *   out_tx/ty   — output fractional tile coords (floor to get tile index)
+ *   out_tx/ty   — output fractional tile coords; roundf() to get tile index
  */
 static inline void iso_screen_to_cart(
     float sx, float sy,
@@ -101,15 +129,10 @@ static inline void iso_screen_to_cart(
 {
     float tw = (float)ISO_TILE_W * zoom;
     float th = (float)ISO_TILE_H * zoom;
-    /* shift to centred-world space */
-    float wx = sx - (float)screen_w * 0.5f + cam_x + tw * 0.5f;
-    float wy = sy - (float)screen_h * 0.5f + cam_y;
-    /* invert the iso projection:
-         wx = (tx - ty) * tw/2   =>  tx - ty = wx * 2/tw  =: a
-         wy = (tx + ty) * th/2   =>  tx + ty = wy * 2/th  =: b
-         tx = (a + b) / 2,  ty = (b - a) / 2               */
-    float a = wx * 2.0f / tw;
-    float b = wy * 2.0f / th;
-    *out_tx = (a + b) * 0.5f;
-    *out_ty = (b - a) * 0.5f;
+    float wx = sx - (float)screen_w * 0.5f + cam_x;
+    float wy = sy - (float)screen_h * 0.5f + cam_y - th * 0.5f;
+    float a  = wx * 2.0f / tw;
+    float b  = wy * 2.0f / th;
+    *out_tx  = (a + b) * 0.5f;
+    *out_ty  = (b - a) * 0.5f;
 }

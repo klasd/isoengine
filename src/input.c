@@ -19,6 +19,16 @@ void input_handle_event(InputState *input, const sapp_event *e)
             input->mouse_y = e->mouse_y;
             break;
 
+        case SAPP_EVENTTYPE_MOUSE_DOWN:
+            if ((int)e->mouse_button < SAPP_MAX_MOUSEBUTTONS)
+                input->mouse_buttons[(int)e->mouse_button] = true;
+            break;
+
+        case SAPP_EVENTTYPE_MOUSE_UP:
+            if ((int)e->mouse_button < SAPP_MAX_MOUSEBUTTONS)
+                input->mouse_buttons[(int)e->mouse_button] = false;
+            break;
+
         case SAPP_EVENTTYPE_MOUSE_SCROLL:
             input->scroll_y += e->scroll_y;
             break;
@@ -31,5 +41,6 @@ void input_handle_event(InputState *input, const sapp_event *e)
 void input_end_frame(InputState *input)
 {
     memcpy(input->keys_prev, input->keys, sizeof(input->keys));
+    memcpy(input->mouse_buttons_prev, input->mouse_buttons, sizeof(input->mouse_buttons));
     input->scroll_y = 0.0f;
 }
